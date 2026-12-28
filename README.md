@@ -4,11 +4,17 @@
 
 ## 설치
 
-1. [**PhotoOrganizerPC.exe 받기**](https://github.com/policegogo13-maker/photo-organizer/releases/latest/download/PhotoOrganizerPC.exe) (16MB)
-2. 받은 파일을 더블클릭하면 바로 실행됩니다. 설치 과정은 없습니다.
+1. [**설치 파일 받기 (PhotoOrganizer_Setup.exe)**](https://github.com/policegogo13-maker/photo-organizer/releases/latest/download/PhotoOrganizer_Setup.exe)
+2. 받은 파일을 실행하고 안내대로 **다음**을 누르세요. 관리자 권한은 필요 없습니다.
+   - **바탕화면에 바로가기 만들기**를 체크하면 바탕화면에 아이콘이 생깁니다.
+   - 시작 메뉴에는 항상 등록됩니다.
 3. ‘Windows의 PC 보호’ 창이 뜨면 **추가 정보 → 실행**을 누르세요. 개인이 만든 프로그램이라 나오는 안내입니다.
 
-자동 업데이트는 없습니다. 새 버전은 위 링크에서 다시 받으면 됩니다.
+지울 때는 시작 메뉴의 **사진 정리 백업 제거** 또는 Windows 설정 → 앱에서 제거합니다.
+
+설치 없이 바로 쓰려면 [PhotoOrganizerPC.exe](https://github.com/policegogo13-maker/photo-organizer/releases/latest/download/PhotoOrganizerPC.exe)를 받아 더블클릭해도 됩니다.
+
+자동 업데이트는 없습니다. 새 버전은 위 링크에서 다시 받아 설치하면 덮어써집니다.
 
 ## 쓰는 법
 

@@ -1,4 +1,4 @@
-name: Publish EXE release
+name: Build installer and publish release
 
 on:
   workflow_dispatch:
@@ -6,24 +6,52 @@ on:
     branches: [main]
     paths:
       - "dist/PhotoOrganizerPC.exe"
+      - "installer/**"
+      - ".github/workflows/release.yml"
 
 permissions:
   contents: write
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 
-      - name: Publish release with the EXE
+      - name: Build installer (Inno Setup)
+        run: |
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
+          "$ISCC" installer/setup.iss
+          ls -la out
+
+      - name: Test install, desktop shortcut and uninstall
+        shell: pwsh
+        run: |
+          $p = Start-Process out\PhotoOrganizer_Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=desktopicon' -Wait -PassThru
+          "installer exit code: $($p.ExitCode)"
+          $exe = "$env:LOCALAPPDATA\Programs\PhotoOrganizer\PhotoOrganizerPC.exe"
+          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '사진 정리 백업.lnk'
+          if (!(Test-Path $exe)) { throw "program not installed: $exe" }
+          if (!(Test-Path $lnk)) { throw "desktop shortcut missing: $lnk" }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
+          "shortcut -> $target"
+          if ($target -ne $exe) { throw "shortcut points to the wrong file" }
+          $u = Start-Process "$env:LOCALAPPDATA\Programs\PhotoOrganizer\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait -PassThru
+          Start-Sleep -Seconds 3
+          if (Test-Path $lnk) { throw "shortcut left after uninstall" }
+          "install / shortcut / uninstall OK"
+
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=v1
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --target "$GITHUB_SHA" \
-              --title "사진 정리 백업 PC" \
-              --notes "PhotoOrganizerPC.exe 하나만 받아서 더블클릭하면 실행됩니다."
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "사진 정리 백업 PC" --notes "설치 파일"
           fi
-          gh release upload "$TAG" dist/PhotoOrganizerPC.exe --clobber
+          gh release edit "$TAG" --notes "PhotoOrganizer_Setup.exe 를 받아 실행하면 설치됩니다 (관리자 권한 필요 없음, 바탕화면 바로가기 선택 가능). PhotoOrganizerPC.exe 는 설치 없이 바로 실행하는 버전입니다."
+          gh release upload "$TAG" out/PhotoOrganizer_Setup.exe dist/PhotoOrganizerPC.exe --clobber

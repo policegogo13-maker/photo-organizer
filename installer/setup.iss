@@ -1,0 +1,41 @@
+; 사진 정리 백업 PC 설치 프로그램 (Inno Setup 6)
+; 관리자 권한 없이 사용자 폴더에 설치하고, 바탕화면 바로가기는 선택할 수 있다.
+
+#define AppName "사진 정리 백업"
+#define AppVersion "1.0"
+#define AppExe "PhotoOrganizerPC.exe"
+
+[Setup]
+AppId={{9147CFEE-829B-4428-A4E5-4F64803B7A3A}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppPublisher=주희
+DefaultDirName={localappdata}\Programs\PhotoOrganizer
+DefaultGroupName={#AppName}
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+OutputDir=..\out
+OutputBaseFilename=PhotoOrganizer_Setup
+UninstallDisplayIcon={app}\{#AppExe}
+UninstallDisplayName={#AppName}
+Compression=lzma2
+SolidCompression=yes
+WizardStyle=modern
+CloseApplications=yes
+
+[Languages]
+Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
+
+[Tasks]
+Name: "desktopicon"; Description: "바탕화면에 바로가기 만들기"; GroupDescription: "바로가기:"
+
+[Files]
+Source: "..\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
+Name: "{group}\{#AppName} 제거"; Filename: "{uninstallexe}"
+Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#AppExe}"; Description: "지금 실행하기"; Flags: nowait postinstall skipifsilent
