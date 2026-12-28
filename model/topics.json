@@ -1,0 +1,21 @@
+{
+  "topics": {
+    "뜨개질": ["knitting", "a hand knitted sweater", "crochet work", "balls of yarn and knitting needles",
+             "a knitted scarf", "knitting in progress on needles", "amigurumi crochet doll", "a knitted hat"],
+    "조경 현장": ["a landscape construction site", "landscaping work with paving stones and plants",
+              "a garden under construction", "planting trees at a construction site",
+              "a newly built park with young trees", "workers installing pavers in a plaza",
+              "an apartment complex garden with landscaping", "a landscape architecture project site"],
+    "요리": ["cooking food in a kitchen", "a home cooked meal on a plate", "a dish of food", "ingredients being chopped on a cutting board",
+           "a pot on the stove", "korean food on the table", "baking bread or cake", "a bowl of soup"],
+    "운동": ["people exercising at the gym", "a person working out with weights", "running outdoors",
+           "doing yoga", "fitness training", "playing badminton or tennis", "a pilates class", "hiking on a mountain trail",
+           "swimming in a pool", "a workout record on a smartwatch screen"]
+  },
+  "negatives": ["a selfie", "a portrait of a person", "a group photo of friends", "a city street", "a building exterior",
+                "a room interior", "a beach", "a mountain landscape", "the sky and clouds", "a dog or a cat",
+                "a baby", "a car", "a screenshot of a phone screen", "a document or receipt", "a flower close up",
+                "a cafe interior", "a restaurant table with drinks", "a concert or event", "a night view of the city",
+                "a shopping mall", "an airplane window view", "a computer screen", "an office meeting", "clothes in a store"],
+  "templates": ["a photo of {}.", "a phone photo of {}.", "{}"]
+}

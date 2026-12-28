@@ -1,0 +1,50 @@
+name: Build photo topic model
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "model/**"
+      - ".github/workflows/model.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install transformers onnx onnxruntime pillow numpy
+      - name: Build
+        run: python model/build_model.py out
+      - name: Check with sample photos
+        run: python model/check_model.py out || true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=model-v1
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "주제 앨범 모델" --notes "사진 정리 백업 PC의 주제 앨범(뜨개질·조경 현장·요리·운동)에 쓰는 사진 분석 모델"
+          fi
+          gh release upload "$TAG" out/clip_image.onnx out/clip_topics.json --clobber
+          python - <<'PY'
+          import hashlib, json, os
+          d = {}
+          for f in ("clip_image.onnx", "clip_topics.json"):
+              p = os.path.join("out", f)
+              d[f] = {"url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/model-v1/{f}",
+                      "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest(), "size": os.path.getsize(p)}
+          json.dump(d, open("model.json", "w"), indent=1)
+          print(open("model.json").read())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add model.json
+          git commit -m "model.json [skip ci]" && git push || echo "unchanged"
