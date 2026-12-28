@@ -39,7 +39,9 @@ quantize_dynamic(fp32, q, weight_type=QuantType.QUInt8)
 @torch.no_grad()
 def text_vec(phrases):
     texts = [t.format(p) for p in phrases for t in cfg["templates"]]
-    e = model.get_text_features(**tok(texts, padding=True, return_tensors="pt"))
+    t = tok(texts, padding=True, return_tensors="pt")
+    out = model.text_model(input_ids=t["input_ids"], attention_mask=t["attention_mask"])
+    e = model.text_projection(out.pooler_output)
     e = e / e.norm(dim=-1, keepdim=True)
     m = e.mean(0)
     return (m / m.norm()).tolist()
