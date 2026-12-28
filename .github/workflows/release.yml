@@ -74,6 +74,8 @@ jobs:
             if ($tried -and -not $alive -and $new) { $ok = $true; break }
           }
           "update_tried=99.0: $tried, first app closed: $(-not $alive), reopened: $([bool]$new)"
+          $ulog = Join-Path $env:TEMP 'PhotoOrganizer_update.log'
+          if (Test-Path $ulog) { "--- installer log (tail) ---"; Get-Content $ulog -Tail 15 }
           Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Stop-Process -Force
           if (-not $ok) { throw "auto-update did not install and reopen" }
           if (!(Test-Path $exe)) { throw "program missing after update" }
