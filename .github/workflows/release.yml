@@ -62,13 +62,14 @@ jobs:
           '{"version":"99.0","url":"' + $url + '","sha256":"' + $sha + '"}' | Set-Content -Encoding utf8NoBOM $vj
           $env:PHOTO_ORGANIZER_UPDATE_URL = 'file:///' + ($vj -replace '\\','/')
           $settings = "$env:APPDATA\PhotoOrganizerPC\settings.json"
-          Remove-Item $settings -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force (Split-Path $settings) | Out-Null
+          '{"update_tried": "99.0"}' | Set-Content -Encoding utf8NoBOM $settings   # 다른 옛 프로그램이 남긴 기록이 있어도 막히면 안 됨
           $first = Start-Process $exe -PassThru
           "started app pid $($first.Id)"
           $ok = $false
           for ($i = 0; $i -lt 90; $i++) {
             Start-Sleep -Seconds 2
-            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"update_tried":\s*"99.0"')
+            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"99\.0@')
             $alive = Get-Process -Id $first.Id -ErrorAction SilentlyContinue
             $new = Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id -and $_.StartTime -gt $first.StartTime.AddSeconds(4) }
             if ($tried -and -not $alive -and $new) { $ok = $true; break }
@@ -105,7 +106,7 @@ jobs:
           $ok = $false
           for ($i = 0; $i -lt 60; $i++) {
             Start-Sleep -Seconds 2
-            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"update_tried":\s*"98.0"')
+            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"98\.0@')
             $alive = Get-Process -Id $first.Id -ErrorAction SilentlyContinue
             $new2 = Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id -and $_.StartTime -gt $first.StartTime.AddSeconds(4) }
             $leftover = Get-ChildItem $d -Filter '.PhotoOrganizerPC_*.new' -Force
