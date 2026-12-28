@@ -14,7 +14,7 @@
 
 설치 없이 바로 쓰려면 [PhotoOrganizerPC.exe](https://github.com/policegogo13-maker/photo-organizer/releases/latest/download/PhotoOrganizerPC.exe)를 받아 더블클릭해도 됩니다.
 
-자동 업데이트는 없습니다. 새 버전은 위 링크에서 다시 받아 설치하면 덮어써집니다.
+**자동 업데이트**: 설치 파일로 설치한 프로그램은 켤 때 새 버전이 있는지 확인하고, 있으면 알아서 받아 설치한 뒤 다시 켜집니다 (백업 중이면 끝난 뒤에). 설치 없이 쓰는 exe는 새 버전 안내만 나옵니다.
 
 ## 쓰는 법
 
