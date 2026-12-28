@@ -85,6 +85,37 @@ jobs:
           Start-Process "$env:LOCALAPPDATA\Programs\PhotoOrganizer\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           "auto-update OK"
 
+      - name: Test auto-update of the portable exe (replaces itself and reopens)
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP 'portable'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          $exe = Join-Path $d 'PhotoOrganizerPC.exe'
+          Copy-Item dist\PhotoOrganizerPC.exe $exe
+          $new = (Resolve-Path dist\PhotoOrganizerPC.exe).Path
+          $sha = (Get-FileHash $new -Algorithm SHA256).Hash.ToLower()
+          $vj = Join-Path $env:RUNNER_TEMP 'test-version-p.json'
+          $u = 'file:///' + ($new -replace '\\','/')
+          '{"version":"98.0","url":"' + $u + '","sha256":"' + $sha + '","portable_url":"' + $u + '","portable_sha256":"' + $sha + '"}' | Set-Content -Encoding utf8NoBOM $vj
+          $env:PHOTO_ORGANIZER_UPDATE_URL = 'file:///' + ($vj -replace '\\','/')
+          $settings = "$env:APPDATA\PhotoOrganizerPC\settings.json"
+          Remove-Item $settings -ErrorAction SilentlyContinue
+          $before = (Get-Item $exe).LastWriteTimeUtc
+          $first = Start-Process $exe -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            Start-Sleep -Seconds 2
+            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"update_tried":\s*"98.0"')
+            $alive = Get-Process -Id $first.Id -ErrorAction SilentlyContinue
+            $new2 = Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id -and $_.StartTime -gt $first.StartTime.AddSeconds(4) }
+            $leftover = Get-ChildItem $d -Filter '.PhotoOrganizerPC_*.new' -Force
+            if ($tried -and -not $alive -and $new2 -and -not $leftover) { $ok = $true; break }
+          }
+          "update_tried=98.0: $tried, closed: $(-not $alive), reopened: $([bool]$new2), new file moved into place: $(-not $leftover)"
+          Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "portable exe did not replace itself and reopen" }
+          "portable auto-update OK"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,7 +137,11 @@ jobs:
           # 올린 파일을 다시 받아 같은지 확인
           curl -sL -o check.exe "$URL"
           [ "$(sha256sum check.exe | cut -d' ' -f1)" = "$SHA" ] || { echo "uploaded file differs"; exit 1; }
-          printf '{"version": "%s", "url": "%s", "sha256": "%s"}\n' "$VER" "$URL" "$SHA" > version.json
+          PURL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/PhotoOrganizerPC.exe"
+          PSHA=$(sha256sum dist/PhotoOrganizerPC.exe | cut -d' ' -f1)
+          curl -sL -o checkp.exe "$PURL"
+          [ "$(sha256sum checkp.exe | cut -d' ' -f1)" = "$PSHA" ] || { echo "uploaded portable exe differs"; exit 1; }
+          printf '{"version": "%s", "url": "%s", "sha256": "%s", "portable_url": "%s", "portable_sha256": "%s"}\n' "$VER" "$URL" "$SHA" "$PURL" "$PSHA" > version.json
           cat version.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
