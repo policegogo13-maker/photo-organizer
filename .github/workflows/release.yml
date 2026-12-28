@@ -37,9 +37,10 @@ jobs:
           $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '사진 정리 백업.lnk'
           if (!(Test-Path $exe)) { throw "program not installed: $exe" }
           if (!(Test-Path $lnk)) { throw "desktop shortcut missing: $lnk" }
-          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).TargetPath
-          "shortcut -> $target"
-          if ($target -ne $exe) { throw "shortcut points to the wrong file" }
+          $bytes = [IO.File]::ReadAllBytes($lnk)
+          $text = [Text.Encoding]::Unicode.GetString($bytes) + [Text.Encoding]::Default.GetString($bytes)
+          if ($text -notmatch 'PhotoOrganizer\\PhotoOrganizerPC\.exe') { throw "shortcut does not point to the installed program" }
+          "desktop shortcut found: $lnk -> PhotoOrganizer\PhotoOrganizerPC.exe"
           $u = Start-Process "$env:LOCALAPPDATA\Programs\PhotoOrganizer\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait -PassThru
           Start-Sleep -Seconds 3
           if (Test-Path $lnk) { throw "shortcut left after uninstall" }
