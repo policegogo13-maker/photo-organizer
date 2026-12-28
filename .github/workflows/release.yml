@@ -29,7 +29,7 @@ jobs:
           VER=$(tr -d ' \r\n' < dist/version.txt)
           echo "version $VER"
           echo "VER=$VER" >> "$GITHUB_ENV"
-          "$ISCC" "/DAppVersion=$VER" installer/setup.iss
+          MSYS2_ARG_CONV_EXCL="*" "$ISCC" "/DAppVersion=$VER" installer/setup.iss
           ls -la out
 
       - name: Test install, desktop shortcut and uninstall
