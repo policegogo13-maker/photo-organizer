@@ -1,0 +1,29 @@
+name: Publish EXE release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "dist/PhotoOrganizerPC.exe"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish release with the EXE
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=v1
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" \
+              --title "사진 정리 백업 PC" \
+              --notes "PhotoOrganizerPC.exe 하나만 받아서 더블클릭하면 실행됩니다."
+          fi
+          gh release upload "$TAG" dist/PhotoOrganizerPC.exe --clobber
