@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "dist/PhotoOrganizerPC.exe"
+      - "dist/version.txt"
       - "installer/**"
       - ".github/workflows/release.yml"
 
@@ -25,7 +26,10 @@ jobs:
         run: |
           ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
-          "$ISCC" installer/setup.iss
+          VER=$(tr -d ' \r\n' < dist/version.txt)
+          echo "version $VER"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          "$ISCC" "/DAppVersion=$VER" installer/setup.iss
           ls -la out
 
       - name: Test install, desktop shortcut and uninstall
@@ -46,6 +50,36 @@ jobs:
           if (Test-Path $lnk) { throw "shortcut left after uninstall" }
           "install / shortcut / uninstall OK"
 
+      - name: Test auto-update (installed app finds a newer version, installs it and reopens)
+        shell: pwsh
+        run: |
+          Start-Process out\PhotoOrganizer_Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\PhotoOrganizer\PhotoOrganizerPC.exe"
+          $setup = (Resolve-Path out\PhotoOrganizer_Setup.exe).Path
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          $vj = Join-Path $env:RUNNER_TEMP 'test-version.json'
+          $url = 'file:///' + ($setup -replace '\\','/')
+          '{"version":"99.0","url":"' + $url + '","sha256":"' + $sha + '"}' | Set-Content -Encoding utf8NoBOM $vj
+          $env:PHOTO_ORGANIZER_UPDATE_URL = 'file:///' + ($vj -replace '\\','/')
+          $settings = "$env:APPDATA\PhotoOrganizerPC\settings.json"
+          Remove-Item $settings -ErrorAction SilentlyContinue
+          $first = Start-Process $exe -PassThru
+          "started app pid $($first.Id)"
+          $ok = $false
+          for ($i = 0; $i -lt 90; $i++) {
+            Start-Sleep -Seconds 2
+            $tried = (Test-Path $settings) -and ((Get-Content $settings -Raw) -match '"update_tried":\s*"99.0"')
+            $alive = Get-Process -Id $first.Id -ErrorAction SilentlyContinue
+            $new = Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $first.Id -and $_.StartTime -gt $first.StartTime.AddSeconds(4) }
+            if ($tried -and -not $alive -and $new) { $ok = $true; break }
+          }
+          "update_tried=99.0: $tried, first app closed: $(-not $alive), reopened: $([bool]$new)"
+          Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not $ok) { throw "auto-update did not install and reopen" }
+          if (!(Test-Path $exe)) { throw "program missing after update" }
+          Start-Process "$env:LOCALAPPDATA\Programs\PhotoOrganizer\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          "auto-update OK"
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,3 +90,21 @@ jobs:
           fi
           gh release edit "$TAG" --notes "PhotoOrganizer_Setup.exe 를 받아 실행하면 설치됩니다 (관리자 권한 필요 없음, 바탕화면 바로가기 선택 가능). PhotoOrganizerPC.exe 는 설치 없이 바로 실행하는 버전입니다."
           gh release upload "$TAG" out/PhotoOrganizer_Setup.exe dist/PhotoOrganizerPC.exe --clobber
+
+      # 설치 파일을 다 올린 뒤에 version.json을 바꿔야, 프로그램이 새 버전을 보고 받을 때 파일이 이미 준비돼 있음
+      - name: Publish version.json (installed programs check this to update themselves)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA=$(sha256sum out/PhotoOrganizer_Setup.exe | cut -d' ' -f1)
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/v1/PhotoOrganizer_Setup.exe"
+          # 올린 파일을 다시 받아 같은지 확인
+          curl -sL -o check.exe "$URL"
+          [ "$(sha256sum check.exe | cut -d' ' -f1)" = "$SHA" ] || { echo "uploaded file differs"; exit 1; }
+          printf '{"version": "%s", "url": "%s", "sha256": "%s"}\n' "$VER" "$URL" "$SHA" > version.json
+          cat version.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          git commit -m "version.json: $VER [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done

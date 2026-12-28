@@ -2,7 +2,9 @@
 ; 관리자 권한 없이 사용자 폴더에 설치하고, 바탕화면 바로가기는 선택할 수 있다.
 
 #define AppName "사진 정리 백업"
+#ifndef AppVersion
 #define AppVersion "1.0"
+#endif
 #define AppExe "PhotoOrganizerPC.exe"
 
 [Setup]
@@ -39,3 +41,11 @@ Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "지금 실행하기"; Flags: nowait postinstall skipifsilent
+; 자동 업데이트(조용한 설치) 뒤 프로그램 다시 켜기
+Filename: "{app}\{#AppExe}"; Flags: nowait; Check: IsRelaunch
+
+[Code]
+function IsRelaunch: Boolean;
+begin
+  Result := Pos('/RELAUNCH', UpperCase(GetCmdTail)) > 0;
+end;
