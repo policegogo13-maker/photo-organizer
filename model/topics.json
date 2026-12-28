@@ -1,21 +1,126 @@
 {
   "topics": {
-    "뜨개질": ["knitting", "a hand knitted sweater", "crochet work", "balls of yarn and knitting needles",
-             "a knitted scarf", "knitting in progress on needles", "amigurumi crochet doll", "a knitted hat"],
-    "조경 현장": ["a landscape construction site", "landscaping work with paving stones and plants",
-              "a garden under construction", "planting trees at a construction site",
-              "a newly built park with young trees", "workers installing pavers in a plaza",
-              "an apartment complex garden with landscaping", "a landscape architecture project site"],
-    "요리": ["cooking food in a kitchen", "a home cooked meal on a plate", "a dish of food", "ingredients being chopped on a cutting board",
-           "a pot on the stove", "korean food on the table", "baking bread or cake", "a bowl of soup"],
-    "운동": ["people exercising at the gym", "a person working out with weights", "running outdoors",
-           "doing yoga", "fitness training", "playing badminton or tennis", "a pilates class", "hiking on a mountain trail",
-           "swimming in a pool", "a workout record on a smartwatch screen"]
+    "뜨개질": [
+      "knitting",
+      "a hand knitted sweater",
+      "crochet work",
+      "balls of yarn and knitting needles",
+      "a knitted scarf",
+      "knitting in progress on needles",
+      "amigurumi crochet doll",
+      "a knitted hat"
+    ],
+    "조경 현장": [
+      "a landscape construction site",
+      "landscaping work with paving stones and plants",
+      "a garden under construction",
+      "planting trees at a construction site",
+      "a newly built park with young trees",
+      "workers installing pavers in a plaza",
+      "an apartment complex garden with landscaping",
+      "a landscape architecture project site"
+    ],
+    "요리": [
+      "cooking food in a kitchen",
+      "a home cooked meal on a plate",
+      "a dish of food",
+      "ingredients being chopped on a cutting board",
+      "a pot on the stove",
+      "korean food on the table",
+      "baking bread or cake",
+      "a bowl of soup"
+    ],
+    "운동": [
+      "people exercising at the gym",
+      "a person working out with weights",
+      "running outdoors",
+      "doing yoga",
+      "fitness training",
+      "playing badminton or tennis",
+      "a pilates class",
+      "swimming in a pool",
+      "a workout record on a smartwatch screen"
+    ],
+    "반려동물": [
+      "a pet dog",
+      "a pet cat",
+      "a puppy",
+      "a kitten",
+      "a dog on a walk",
+      "a cat sleeping at home",
+      "a hamster or rabbit pet"
+    ],
+    "꽃·식물": [
+      "flowers",
+      "a flower close up",
+      "house plants in pots",
+      "a flower garden",
+      "cherry blossoms",
+      "a bouquet of flowers",
+      "succulents and green plants"
+    ],
+    "카페·디저트": [
+      "a cafe interior",
+      "a cup of coffee",
+      "a latte with latte art",
+      "a slice of cake",
+      "pastries on a cafe table",
+      "a bakery display",
+      "a dessert plate at a cafe"
+    ],
+    "아이": [
+      "a young child",
+      "a toddler playing",
+      "a baby",
+      "kids at a playground",
+      "a child's birthday party",
+      "a child drawing"
+    ],
+    "등산": [
+      "hiking on a mountain trail",
+      "a view from a mountain summit",
+      "hikers on a trail",
+      "a forest path in the mountains",
+      "a mountain peak marker stone"
+    ],
+    "인테리어": [
+      "a living room interior design",
+      "a modern apartment interior",
+      "a bedroom interior",
+      "a kitchen interior design",
+      "furniture and home decor"
+    ],
+    "책·공부": [
+      "books on a desk",
+      "studying with notes and a laptop",
+      "reading a book",
+      "a notebook with handwriting",
+      "a bookshelf"
+    ]
   },
-  "negatives": ["a selfie", "a portrait of a person", "a group photo of friends", "a city street", "a building exterior",
-                "a room interior", "a beach", "a mountain landscape", "the sky and clouds", "a dog or a cat",
-                "a baby", "a car", "a screenshot of a phone screen", "a document or receipt", "a flower close up",
-                "a cafe interior", "a restaurant table with drinks", "a concert or event", "a night view of the city",
-                "a shopping mall", "an airplane window view", "a computer screen", "an office meeting", "clothes in a store"],
-  "templates": ["a photo of {}.", "a phone photo of {}.", "{}"]
+  "negatives": [
+    "a selfie",
+    "a portrait of a person",
+    "a group photo of friends",
+    "a city street",
+    "a building exterior",
+    "a beach",
+    "the sky and clouds",
+    "a car",
+    "a screenshot of a phone screen",
+    "a document or receipt",
+    "a restaurant table with drinks",
+    "a concert or event",
+    "a night view of the city",
+    "a shopping mall",
+    "an airplane window view",
+    "a computer screen",
+    "an office meeting",
+    "clothes in a store"
+  ],
+  "templates": [
+    "a photo of {}.",
+    "a phone photo of {}.",
+    "{}"
+  ]
 }

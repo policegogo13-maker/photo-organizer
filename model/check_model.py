@@ -39,10 +39,12 @@ def score(e):
 
 
 queries = {"뜨개질": "knitting", "조경 현장": "landscaping construction", "요리": "cooking dish", "운동": "gym workout",
+           "반려동물": "pet cat", "꽃·식물": "flowers bouquet", "카페·디저트": "latte art", "아이": "toddler playing",
+           "등산": "hiking trail", "인테리어": "living room interior", "책·공부": "books desk",
            "-": "selfie", "--": "city street", "---": "beach", "----": "dog", "-----": "receipt"}
 for want, q in queries.items():
     url = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6"
-           f"&gsrlimit=6&gsrsearch={urllib.parse.quote(q + ' filetype:bitmap')}&prop=imageinfo&iiprop=url&iiurlwidth=400")
+           f"&gsrlimit=6&gsrsearch={urllib.parse.quote(q)}&prop=imageinfo&iiprop=url&iiurlwidth=400")
     try:
         pages = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))["query"]["pages"]
     except Exception as ex:
@@ -55,6 +57,7 @@ for want, q in queries.items():
             e = sess.run(None, {"pixel_values": prep(im)})[0][0]
             p = score(e)
             best = int(p.argmax())
-            print(f"[{want:6}] {q:24} → {names[best]} {p[best]:.2f}  all={np.round(p, 2).tolist()}  {pg['title'][:50]}")
+            top = sorted(zip(names, p), key=lambda x: -x[1])[:2]
+            print(f"[{want:6}] {q:22} → " + ", ".join(f"{n} {v:.2f}" for n, v in top) + f"  {pg['title'][:45]}")
         except Exception as ex:
             print("img failed", ex)
