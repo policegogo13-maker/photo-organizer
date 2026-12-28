@@ -1,0 +1,12 @@
+{
+ "clip_image.onnx": {
+  "url": "https://github.com/policegogo13-maker/photo-organizer/releases/download/model-v1/clip_image.onnx",
+  "sha256": "a5262c0290701512e56b2849261403bc04714ac13ce6497b661556420a46b68e",
+  "size": 88575025
+ },
+ "clip_topics.json": {
+  "url": "https://github.com/policegogo13-maker/photo-organizer/releases/download/model-v1/clip_topics.json",
+  "sha256": "eb0fa6dcff8a31a94dc0f059066cff69cf1cf9b4aeac71323d821c4d6f6c42c0",
+  "size": 320369
+ }
+}
