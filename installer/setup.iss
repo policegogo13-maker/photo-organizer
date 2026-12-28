@@ -37,7 +37,8 @@ Source: "..\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{group}\{#AppName} 제거"; Filename: "{uninstallexe}"
-Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+; 처음 설치: 체크(기본 켜짐)했을 때 / 자동 업데이트: 바로가기가 없어졌어도 항상 다시 만듦
+Name: "{userdesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Check: WantDesktopIcon
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "지금 실행하기"; Flags: nowait postinstall skipifsilent
@@ -45,6 +46,13 @@ Filename: "{app}\{#AppExe}"; Description: "지금 실행하기"; Flags: nowait p
 Filename: "{app}\{#AppExe}"; Flags: nowait; Check: IsRelaunch
 
 [Code]
+function IsRelaunch: Boolean; forward;
+
+function WantDesktopIcon: Boolean;
+begin
+  Result := WizardIsTaskSelected('desktopicon') or IsRelaunch;
+end;
+
 function IsRelaunch: Boolean;
 begin
   Result := Pos('/RELAUNCH', UpperCase(GetCmdTail)) > 0;

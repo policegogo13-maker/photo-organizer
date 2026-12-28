@@ -53,7 +53,7 @@ jobs:
       - name: Test auto-update (installed app finds a newer version, installs it and reopens)
         shell: pwsh
         run: |
-          Start-Process out\PhotoOrganizer_Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Process out\PhotoOrganizer_Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=!desktopicon' -Wait
           $exe = "$env:LOCALAPPDATA\Programs\PhotoOrganizer\PhotoOrganizerPC.exe"
           $setup = (Resolve-Path out\PhotoOrganizer_Setup.exe).Path
           $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
@@ -79,6 +79,9 @@ jobs:
           Get-Process PhotoOrganizerPC -ErrorAction SilentlyContinue | Stop-Process -Force
           if (-not $ok) { throw "auto-update did not install and reopen" }
           if (!(Test-Path $exe)) { throw "program missing after update" }
+          $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '사진 정리 백업.lnk'
+          if (!(Test-Path $lnk)) { throw "desktop shortcut missing after auto-update" }
+          "desktop shortcut after auto-update: OK"
           Start-Process "$env:LOCALAPPDATA\Programs\PhotoOrganizer\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           "auto-update OK"
 
