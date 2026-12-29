@@ -40,7 +40,7 @@ def score(e):
 
 queries = {"뜨개질": "knitting", "조경 현장": "landscaping construction", "요리": "cooking dish", "운동": "gym workout",
            "반려동물": "pet cat", "꽃·식물": "flowers bouquet", "카페·디저트": "latte art", "아이": "toddler playing",
-           "등산": "hiking trail", "인테리어": "living room interior", "책·공부": "books desk",
+           "등산": "hiking trail", "인테리어": "living room interior", "책·공부": "books desk", "영수증": "receipt",
            "-": "selfie", "--": "city street", "---": "beach", "----": "dog", "-----": "receipt"}
 for want, q in queries.items():
     url = ("https://commons.wikimedia.org/w/api.php?action=query&format=json&generator=search&gsrnamespace=6"

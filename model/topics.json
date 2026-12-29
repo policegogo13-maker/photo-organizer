@@ -96,6 +96,13 @@
       "reading a book",
       "a notebook with handwriting",
       "a bookshelf"
+    ],
+    "영수증": [
+      "a paper receipt",
+      "a shopping receipt with printed text",
+      "a restaurant bill",
+      "a credit card receipt",
+      "a crumpled receipt on a table"
     ]
   },
   "negatives": [
@@ -108,7 +115,7 @@
     "the sky and clouds",
     "a car",
     "a screenshot of a phone screen",
-    "a document or receipt",
+    "a document",
     "a restaurant table with drinks",
     "a concert or event",
     "a night view of the city",
