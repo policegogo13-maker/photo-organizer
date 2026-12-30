@@ -1,0 +1,60 @@
+name: Publish face models
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/face-model.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  face:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download (OpenCV Zoo, Apache-2.0)
+        run: |
+          mkdir out
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/opencv/opencv_zoo zoo
+          cd zoo
+          git sparse-checkout set models/face_detection_yunet models/face_recognition_sface
+          git lfs install --local
+          git lfs pull --include "models/face_detection_yunet/face_detection_yunet_2023mar.onnx,models/face_recognition_sface/face_recognition_sface_2021dec.onnx"
+          cp models/face_detection_yunet/face_detection_yunet_2023mar.onnx ../out/face_detect.onnx
+          cp models/face_recognition_sface/face_recognition_sface_2021dec.onnx ../out/face_embed.onnx
+          cp models/face_detection_yunet/LICENSE ../out/LICENSE.txt || true
+          ls -la ../out
+      - name: Check
+        run: |
+          pip install onnxruntime
+          python -c "
+          import onnxruntime as o
+          for f in ('out/face_detect.onnx','out/face_embed.onnx'):
+              s=o.InferenceSession(f); print(f,[(i.name,i.shape) for i in s.get_inputs()],[(x.name,x.shape) for x in s.get_outputs()])"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=face-v1
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "인물 모델" --notes "사진 정리 백업 PC의 '자주 보이는 사람' 찾기에 쓰는 얼굴 모델 (OpenCV Zoo YuNet·SFace, Apache-2.0). 모든 분석은 PC 안에서만 해요."
+          fi
+          gh release upload "$TAG" out/face_detect.onnx out/face_embed.onnx --clobber
+          python - <<'PY'
+          import hashlib, json, os
+          d = {}
+          for f in ("face_detect.onnx", "face_embed.onnx"):
+              p = os.path.join("out", f)
+              d[f] = {"url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/face-v1/{f}",
+                      "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest(), "size": os.path.getsize(p)}
+          json.dump(d, open("face.json", "w"), indent=1)
+          print(open("face.json").read())
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git pull -q origin main
+          git add face.json
+          git commit -m "face.json [skip ci]" && git push || echo "unchanged"
